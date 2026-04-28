@@ -1,5 +1,7 @@
 {
   "projects": {
-    "default": "workflow-app-1212"
-  }
+    "default": "project-3a2efd93-c520-428d-977"
+  },
+  "targets": {},
+  "etags": {}
 }

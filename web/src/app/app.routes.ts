@@ -12,7 +12,8 @@ import { authGuard, guestGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
 	{ path: '', pathMatch: 'full', redirectTo: 'login' },
-	{ path: 'login', component: LoginComponent, canActivate: [guestGuard] },
+	// path: 'login', component: LoginComponent, canActivate: [guestGuard] },
+	{ path: 'login', component: LoginComponent },
 	{
 		path: '',
 		component: AppShellComponent,

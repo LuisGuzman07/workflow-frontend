@@ -1,8 +1,9 @@
-import {
+﻿import {
   AfterViewChecked,
   Component,
   ElementRef,
   computed,
+  effect,
   input,
   output,
   signal,
@@ -28,7 +29,7 @@ import {
   template: `
     <div class="diagram-shell">
       <aside class="palette">
-        <h4>�reas disponibles</h4>
+        <h4>Áreas disponibles</h4>
         <div class="areas-list">
           @for (area of availableAreas(); track area.id) {
             <button type="button" class="area-chip" (click)="addLane(area)">
@@ -54,15 +55,18 @@ import {
           @if (pendingConnectionFrom()) {
             <div class="conn-state">Origen: {{ pendingConnectionFrom() }}</div>
           }
-          <button type="button" class="clear-btn" (click)="clearSelection()">Limpiar selecci�n</button>
+          <button type="button" class="clear-btn" (click)="clearSelection()">Limpiar selección</button>
         </div>
       </aside>
 
       <section class="canvas-wrap" #canvasWrap>
         @if (lanes().length === 0) {
-          <div class="empty-state">Agrega al menos un �rea para construir el flujo.</div>
+          <div class="empty-state">Agrega al menos un área para construir el flujo.</div>
         } @else {
-          <div class="lane-grid" [style.gridTemplateColumns]="gridTemplateColumns()">
+          <div
+            class="lane-grid"
+            [style.gridTemplateColumns]="gridTemplateColumns()"
+          >
             @for (lane of lanes(); track lane.id) {
               <div class="lane-header">{{ lane.title }}</div>
             }
@@ -215,7 +219,8 @@ import {
 
     .canvas-wrap {
       position: relative;
-      overflow: auto;
+      overflow-y: auto;
+      overflow-x: hidden;
       background: #f2f2f2;
       padding: 2px;
     }
@@ -232,7 +237,7 @@ import {
     .lane-grid {
       display: grid;
       grid-auto-rows: minmax(74px, auto) repeat(8, 130px);
-      min-width: 1000px;
+      min-width: 100%;
       position: relative;
       z-index: 2;
     }
@@ -242,7 +247,7 @@ import {
       border-bottom-width: 2px;
       background: #e1e5eb;
       color: #2f3c4b;
-      font-size: 34px;
+      font-size: clamp(14px, 1.2vw, 24px);
       font-weight: 500;
       letter-spacing: 0.2px;
       display: grid;
@@ -296,6 +301,7 @@ import {
 })
 export class DiagramComponent implements AfterViewChecked {
   areas = input<Area[]>([]);
+  presetLanes = input<DiagramLane[]>([]);
   diagramChanged = output<string>();
 
   readonly selectedNodeType = signal<DiagramNodeType>('task');
@@ -314,7 +320,7 @@ export class DiagramComponent implements AfterViewChecked {
     return this.areas().filter(a => a.id && !laneIds.has(a.id));
   });
 
-  readonly gridTemplateColumns = computed(() => `repeat(${Math.max(this.lanes().length, 1)}, minmax(280px, 1fr))`);
+  readonly gridTemplateColumns = computed(() => `repeat(${Math.max(this.lanes().length, 1)}, minmax(0, 1fr))`);
 
   readonly svgViewBox = computed(() => {
     this.geometryVersion();
@@ -354,6 +360,20 @@ export class DiagramComponent implements AfterViewChecked {
   });
 
   readonly canvasWrapRef = viewChild<ElementRef<HTMLElement>>('canvasWrap');
+  constructor() {
+    effect(() => {
+      const presets = this.presetLanes();
+      const presetIds = new Set(presets.map(p => p.id));
+
+      this.lanes.set([...presets]);
+      this.nodes.update(nodes => nodes.filter(n => presetIds.has(n.laneId)));
+      this.flows.update(flows => {
+        const validNodeIds = new Set(this.nodes().map(n => n.id));
+        return flows.filter(f => validNodeIds.has(f.from) && validNodeIds.has(f.to));
+      });
+      this.emitDiagram();
+    });
+  }
 
   ngAfterViewChecked(): void {
     this.geometryVersion.update(v => v + 1);
@@ -381,7 +401,7 @@ export class DiagramComponent implements AfterViewChecked {
       row,
       type,
       label: this.defaultNodeLabel(type),
-      subLabel: type === 'gateway' ? 'Condici�n' : ''
+      subLabel: type === 'gateway' ? 'Condición' : ''
     };
 
     this.nodes.update(list => [...list, newNode]);
@@ -422,7 +442,7 @@ export class DiagramComponent implements AfterViewChecked {
 
   private defaultNodeLabel(type: DiagramNodeType): string {
     if (type === 'task') return 'Tarea';
-    if (type === 'gateway') return 'Decisi�n';
+    if (type === 'gateway') return 'Decisión';
     return 'Evento';
   }
 
@@ -435,3 +455,9 @@ export class DiagramComponent implements AfterViewChecked {
     this.diagramChanged.emit(JSON.stringify(state));
   }
 }
+
+
+
+
+
+
