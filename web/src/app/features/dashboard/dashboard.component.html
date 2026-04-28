@@ -1,0 +1,77 @@
+<section class="dashboard-page">
+  <div class="page-header d-flex align-items-center justify-content-between mb-3">
+    <div>
+      <h2 class="h4 mb-1">Panel inicial</h2>
+      <div class="text-muted">Bienvenido{{ usuario()?.nombre ? ', ' + usuario()?.nombre : '' }}.</div>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn btn-outline-primary">Nuevo trámite</button>
+      <button class="btn btn-outline-secondary">Crear política</button>
+    </div>
+  </div>
+
+      <section class="row g-3">
+        <ng-container *ngIf="!loading(); else loadingTpl">
+          <div class="col-12 col-sm-6 col-lg-4">
+            <div class="card shadow-sm h-100">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <div class="label text-muted">Políticas activas</div>
+                    <div class="value h3 mt-1">{{ counts().politicas }}</div>
+                  </div>
+                  <div class="badge bg-success">OK</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-lg-4">
+            <div class="card shadow-sm h-100">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <div class="label text-muted">Trámites en curso</div>
+                    <div class="value h3 mt-1">{{ counts().tramites }}</div>
+                  </div>
+                  <div class="badge bg-warning text-dark">{{ counts().tramites }} retrasos</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-lg-4">
+            <div class="card shadow-sm h-100">
+              <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <div class="label text-muted">Tareas pendientes</div>
+                    <div class="value h3 mt-1">{{ counts().tareasPendientes }}</div>
+                  </div>
+                  <div class="badge bg-danger">Alerta</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-template #loadingTpl>
+          <div class="col-12">
+            <div class="d-flex align-items-center gap-2">
+              <div class="spinner-border" role="status" aria-hidden="true"></div>
+              <div>Cargando métricas...</div>
+            </div>
+            <div *ngIf="error()" class="text-danger mt-2">{{ error() }}</div>
+          </div>
+        </ng-template>
+      </section>
+
+  <section class="mt-4">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Actividad reciente</h5>
+        <p class="text-muted">Aquí se listarán las acciones recientes relacionadas a políticas y trámites.</p>
+      </div>
+    </div>
+  </section>
+</section>

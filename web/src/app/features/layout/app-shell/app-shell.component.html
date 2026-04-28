@@ -1,0 +1,113 @@
+﻿<div class="shell" [class.collapsed]="sidebarCollapsed()">
+  <aside class="sidebar" [class.open]="sidebarOpen()">
+    <div class="sidebar-inner">
+      <div class="brand-row">
+        <div class="brand">{{ sidebarCollapsed() ? 'W' : 'WORKFLOW' }}</div>
+        <button class="btn-collapse" (click)="toggleSidebar()" aria-label="Colapsar sidebar">☰</button>
+      </div>
+
+      <div class="nav-block">
+        <div class="nav-title">Seguridad y administracion</div>
+        <nav class="menu">
+          <a routerLink="/dashboard" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeSidebar()" title="CU1: Iniciar sesion">
+            <span class="item-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><path d="M3 11.5 12 4l9 7.5v8a1.5 1.5 0 0 1-1.5 1.5h-5a.5.5 0 0 1-.5-.5v-4a2 2 0 0 0-4 0v4a.5.5 0 0 1-.5.5h-5A1.5 1.5 0 0 1 3 19.5z"/></svg>
+            </span>
+            <span class="item-label">Iniciar sesion</span>
+          </a>
+
+          <a routerLink="/areas" routerLinkActive="active" (click)="closeSidebar()" title="CU2: Gestionar areas">
+            <span class="item-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><path d="M3 21h18v-8H3zm2-6h4v4H5zm6 0h4v4h-4zm6 0h2v4h-2zM3 11h18V3H3zm2-6h4v4H5zm6 0h4v4h-4zm6 0h2v4h-2z"/></svg>
+            </span>
+            <span class="item-label">Gestionar areas</span>
+          </a>
+
+          <a routerLink="/usuarios" routerLinkActive="active" (click)="closeSidebar()" title="CU3: Gestionar usuarios">
+            <span class="item-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><path d="M16 11a4 4 0 1 0-4-4 4 4 0 0 0 4 4m-8 1a3 3 0 1 0-3-3 3 3 0 0 0 3 3m8.2 2c-2.8 0-6.2 1.4-6.2 4v1h12v-1c0-2.6-3.4-4-5.8-4M8 14c-2.2 0-6 1.1-6 3.5V19h6v-1c0-1.3.6-2.4 1.7-3.2A7 7 0 0 0 8 14"/></svg>
+            </span>
+            <span class="item-label">Gestionar usuarios</span>
+          </a>
+
+          <a routerLink="/roles" routerLinkActive="active" (click)="closeSidebar()" title="CU4: Gestionar roles">
+            <span class="item-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><path d="M12 2 4 5v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V5zm0 10.5A2.5 2.5 0 1 1 14.5 10 2.5 2.5 0 0 1 12 12.5"/></svg>
+            </span>
+            <span class="item-label">Gestionar roles</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="nav-block">
+        <div class="nav-title">Politicas de negocio</div>
+        <nav class="menu">
+          <a routerLink="/politicas-negocio" routerLinkActive="active" (click)="closeSidebar()" title="CU5, CU6: Gestionar políticas de negocio">
+            <span class="item-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" focusable="false"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14zm-5.04-6.71l-2.75 3.54-1.3-1.54-4 5h12L13.96 12.29z"/></svg>
+            </span>
+            <span class="item-label">Políticas de negocio</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="nav-block">
+        <div class="nav-title">P3. Tramites y tareas</div>
+        <nav class="menu">
+          <div class="menu-placeholder" title="CU10, CU13, CU14">
+            <span class="item-icon" aria-hidden="true">•</span>
+            <span class="item-label">CU10, CU13, CU14 (proximamente)</span>
+          </div>
+        </nav>
+      </div>
+
+      <div class="nav-block">
+        <div class="nav-title">P4. Documentos e IA</div>
+        <nav class="menu">
+          <div class="menu-placeholder" title="CU7, CU11">
+            <span class="item-icon" aria-hidden="true">•</span>
+            <span class="item-label">CU7, CU11 (proximamente)</span>
+          </div>
+        </nav>
+      </div>
+
+      <div class="nav-block">
+        <div class="nav-title">P5. Seguimiento y analitica</div>
+        <nav class="menu">
+          <div class="menu-placeholder" title="CU12, CU15, CU16">
+            <span class="item-icon" aria-hidden="true">•</span>
+            <span class="item-label">CU12, CU15, CU16 (proximamente)</span>
+          </div>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="avatar">{{ usuario()?.nombre?.charAt(0)?.toUpperCase() || 'U' }}</div>
+        <div class="user-meta">
+          <div class="name">{{ usuario()?.nombre || 'Usuario' }}</div>
+          <div class="role">{{ usuario()?.correo || 'workflow@empresa.com' }}</div>
+        </div>
+        <button class="footer-action" aria-label="Opciones de usuario">⌄</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="overlay" [class.show]="sidebarOpen()" (click)="closeSidebar()"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="left">
+        <button class="btn-menu" (click)="toggleSidebar()" aria-label="Abrir o colapsar sidebar">☰</button>
+        <input class="search" placeholder="Buscar..." />
+      </div>
+      <div class="right">
+        <span class="hello">Hola, {{ usuario()?.nombre || 'Usuario' }}</span>
+        <button type="button" class="btn-logout" (click)="cerrarSesion()">Salir</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>
