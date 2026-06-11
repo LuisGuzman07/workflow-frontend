@@ -8,14 +8,14 @@ export interface UsuarioCreateRequest {
   correo: string;
   password: string;
   rolId: string;
-  areaId: string;
+  areaId?: string;
 }
 
 export interface UsuarioUpdateRequest {
   nombre: string;
   correo: string;
   rolId: string;
-  areaId: string;
+  areaId?: string;
   password?: string;
 }
 

@@ -35,7 +35,7 @@ export class UsersComponent {
     correo: ['', [Validators.required, Validators.email]],
     password: ['', [Validators.minLength(6)]],
     rolId: ['', [Validators.required]],
-    areaId: ['', [Validators.required]]
+    areaId: ['']
   });
 
   constructor() {
@@ -85,15 +85,24 @@ export class UsersComponent {
 
     const id = this.editingId();
     const raw = this.form.getRawValue();
+    const requiereArea = !this.esRolCliente(raw.rolId);
+
+    if (requiereArea && !raw.areaId) {
+      this.error.set('El area es obligatoria para este rol');
+      return;
+    }
 
     if (id) {
       const payload: UsuarioUpdateRequest = {
         nombre: raw.nombre,
         correo: raw.correo,
         rolId: raw.rolId,
-        areaId: raw.areaId,
         ...(raw.password ? { password: raw.password } : {})
       };
+
+      if (raw.areaId) {
+        payload.areaId = raw.areaId;
+      }
 
       this.userService.actualizar(id, payload).subscribe({
         next: () => {
@@ -118,8 +127,11 @@ export class UsersComponent {
       correo: raw.correo,
       password: raw.password,
       rolId: raw.rolId,
-      areaId: raw.areaId
     };
+
+    if (raw.areaId) {
+      createPayload.areaId = raw.areaId;
+    }
 
     this.userService.crear(createPayload).subscribe({
       next: () => {
@@ -148,6 +160,14 @@ export class UsersComponent {
       areaId: user.areaId ?? ''
     });
     this.formOpen.set(true);
+  }
+
+  esRolCliente(rolId: string) {
+    if (!rolId) {
+      return false;
+    }
+
+    return this.roles().find((rol) => rol.id === rolId)?.nombre?.trim().toLowerCase() === 'cliente';
   }
 
   cerrarFormulario() {

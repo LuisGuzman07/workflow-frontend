@@ -1,0 +1,121 @@
+<section class="task-page">
+  <h2>Completar tarea</h2>
+
+  @if (loading()) {
+    <div class="status">Cargando tarea pendiente...</div>
+  } @else if (error()) {
+    <div class="status error">{{ error() }}</div>
+  } @else if (!pendientes().length) {
+    <div class="status">No tienes tareas pendientes.</div>
+  } @else {
+    @if (success()) {
+      <div class="status success">{{ success() }}</div>
+    }
+
+    <div class="task-card">
+      <p class="hint">Tienes {{ pendientes().length }} tarea(s) pendiente(s) asignada(s).</p>
+
+      <div class="pending-list">
+        @for (item of pendientes(); track trackByPendiente($index, item)) {
+          <button
+            type="button"
+            class="pending-item"
+            [class.active]="esTareaSeleccionada(item)"
+            (click)="seleccionarTarea(item)"
+          >
+            <strong>{{ item.politicaNombre }}</strong>
+            <span>{{ item.areaForm.formName }}</span>
+          </button>
+        }
+      </div>
+
+      @if (pendiente()) {
+      <h3>{{ pendiente()!.politicaNombre }}</h3>
+      <p class="muted">Formulario: {{ pendiente()!.areaForm.formName }}</p>
+
+      <form [formGroup]="form" (ngSubmit)="terminarTarea()" class="task-form">
+        @for (field of pendiente()!.areaForm.fields; track trackByFieldId($index, field)) {
+          <div class="field-wrap">
+            <label [for]="field.id">{{ field.label }} @if (field.required) {<span>*</span>}</label>
+
+            @if (field.type === 'textarea') {
+              <textarea [id]="field.id" [placeholder]="field.placeholder || ''" [formControlName]="field.id"></textarea>
+            } @else if (field.type === 'select') {
+              <select [id]="field.id" [formControlName]="field.id">
+                <option value="">Seleccione...</option>
+                @for (op of field.options || []; track op) {
+                  <option [value]="op">{{ op }}</option>
+                }
+              </select>
+            } @else if (field.type === 'checkbox') {
+              <select [id]="field.id" [formControlName]="field.id">
+                <option value="">Seleccione...</option>
+                @for (op of field.options || []; track op) {
+                  <option [value]="op">{{ op }}</option>
+                }
+              </select>
+            } @else if (field.type === 'radio') {
+              <select [id]="field.id" [formControlName]="field.id">
+                <option value="">Seleccione...</option>
+                @for (op of field.options || []; track op) {
+                  <option [value]="op">{{ op }}</option>
+                }
+              </select>
+            } @else if (field.type === 'matrix') {
+              <div class="matrix-wrap">
+                <table class="matrix-table">
+                  <thead>
+                    <tr>
+                      <th></th>
+                      @for (col of field.matrixColumns || []; track col) {
+                        <th>{{ col }}</th>
+                      }
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of field.matrixRows || []; track row) {
+                      <tr>
+                        <td>{{ row }}</td>
+                        @for (col of field.matrixColumns || []; track col) {
+                          <td>
+                            <input
+                              type="text"
+                              [value]="matrixCellValue(field.id, row, col)"
+                              (input)="updateMatrixCell(field.id, row, col, $any($event.target).value)"
+                            />
+                          </td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else if (field.type === 'file') {
+              <input
+                [id]="field.id"
+                type="file"
+                (change)="onArchivoSeleccionado(field.id, $event)"
+              />
+            } @else {
+              <input
+                [id]="field.id"
+                [type]="field.type === 'phone' ? 'tel' : field.type"
+                [placeholder]="field.placeholder || ''"
+                [formControlName]="field.id"
+              />
+            }
+
+            @if (isInvalid(field.id)) {
+              <small class="error">Este campo es obligatorio.</small>
+            }
+          </div>
+        }
+
+        <button type="submit" class="btn-finish" [disabled]="uploading()">
+          {{ uploading() ? 'Subiendo archivos...' : 'Terminar tarea' }}
+        </button>
+      </form>
+      }
+    </div>
+  }
+</section>

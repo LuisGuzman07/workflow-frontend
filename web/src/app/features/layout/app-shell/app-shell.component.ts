@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { AuthService } from '../../../core/services/auth.service';
+import { RoleService } from '../../../core/services/role.service';
 
 @Component({
   selector: 'app-shell',
@@ -14,12 +15,20 @@ import { AuthService } from '../../../core/services/auth.service';
 })
 export class AppShellComponent {
   private readonly authService = inject(AuthService);
+  private readonly roleService = inject(RoleService);
   private readonly router = inject(Router);
   private readonly collapsedStorageKey = 'workflow_sidebar_collapsed';
 
   readonly usuario = computed(() => this.authService.getUsuarioActual());
   readonly sidebarOpen = signal(false);
   readonly sidebarCollapsed = signal(this.readCollapsedState());
+  readonly esFuncionario = signal(false);
+  readonly esCliente = signal(false);
+  readonly esAdmin = signal(false);
+
+  constructor() {
+    this.detectarRol();
+  }
 
   toggleSidebar(): void {
     if (this.isDesktop()) {
@@ -49,6 +58,10 @@ export class AppShellComponent {
     });
   }
 
+  irATareasPendientes(): void {
+    this.router.navigateByUrl('/tareas/completar');
+  }
+
   private isDesktop(): boolean {
     return typeof window !== 'undefined' && window.innerWidth > 992;
   }
@@ -59,5 +72,27 @@ export class AppShellComponent {
     }
 
     return localStorage.getItem(this.collapsedStorageKey) === 'true';
+  }
+
+  private detectarRol(): void {
+    const usuario = this.authService.getUsuarioActual();
+    if (!usuario?.rolId) {
+      return;
+    }
+
+    this.roleService.listar().subscribe({
+      next: (roles) => {
+        const rol = roles.find((r) => r.id === usuario.rolId);
+        const nombre = (rol?.nombre || '').toLowerCase();
+        this.esFuncionario.set(nombre.includes('funcionario'));
+        this.esCliente.set(nombre.includes('cliente'));
+        this.esAdmin.set(nombre.includes('administrador') || nombre.includes('admin'));
+      },
+      error: () => {
+        this.esFuncionario.set(false);
+        this.esCliente.set(false);
+        this.esAdmin.set(false);
+      }
+    });
   }
 }

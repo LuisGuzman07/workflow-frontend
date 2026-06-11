@@ -1,7 +1,7 @@
 ﻿<section class="page-shell">
   <header class="page-hero">
     <div>
-      <p class="eyebrow mb-1">Gestion base</p>
+      <p class="eyebrow mb-1">Workflow</p>
       <h3 class="title mb-1">Usuarios</h3>
       <p class="subtitle mb-0">Administracion de usuarios con roles y areas asignadas dentro del workflow.</p>
     </div>
@@ -17,7 +17,7 @@
     <div class="table-head">
       <div>
         <h5 class="mb-1">Registro de usuarios</h5>
-        <small class="text-muted">Lista actual sincronizada con el backend</small>
+        <small class="text-muted">Total de Usuarios</small>
       </div>
       <div class="badge bg-primary-subtle text-primary">{{ users().length }} registros</div>
     </div>
@@ -65,9 +65,10 @@
           <option *ngFor="let rol of roles()" [value]="rol.id">{{ rol.nombre }}</option>
         </select>
         <select formControlName="areaId" class="form-select">
-          <option value="" disabled>Selecciona un area</option>
+          <option value="">Selecciona un area</option>
           <option *ngFor="let area of areas()" [value]="area.id">{{ area.nombre }}</option>
         </select>
+        <small class="text-muted" *ngIf="esRolCliente(form.getRawValue().rolId)">Para el rol Cliente, el area es opcional.</small>
         <button class="btn btn-dark" type="submit">{{ editingId() ? 'Actualizar' : 'Crear usuario' }}</button>
       </form>
     </div>

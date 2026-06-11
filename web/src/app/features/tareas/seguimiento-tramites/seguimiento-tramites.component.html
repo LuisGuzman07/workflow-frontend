@@ -1,0 +1,79 @@
+<section class="tracking-page">
+  <h2>Seguimiento de tramites</h2>
+
+  @if (loading()) {
+    <div class="status">Cargando registros...</div>
+  } @else if (error()) {
+    <div class="status error">{{ error() }}</div>
+  } @else if (items().length === 0) {
+    <div class="status">Aun no hay formularios completados.</div>
+  } @else {
+    @if (actionError()) {
+      <div class="status error">{{ actionError() }}</div>
+    }
+
+    <div class="cards">
+      @for (item of items(); track item.tareaId) {
+        <article class="card">
+          <div class="card-head">
+            <h3>{{ item.politicaNombre || 'Politica sin nombre' }}</h3>
+            <button
+              type="button"
+              class="btn-delete"
+              [disabled]="deletingId() === item.tareaId"
+              (click)="eliminarFormulario(item)"
+            >
+              {{ deletingId() === item.tareaId ? 'Borrando...' : 'Borrar formulario' }}
+            </button>
+          </div>
+          <p><strong>Funcionario:</strong> {{ item.funcionarioNombre }} ({{ item.funcionarioCorreo }})</p>
+          <p><strong>Area:</strong> {{ item.areaNombre || item.areaId }}</p>
+          <p><strong>Formulario:</strong> {{ item.formularioNombre || 'Formulario de area' }}</p>
+          <p><strong>Fecha:</strong> {{ item.completedAt | date:'dd/MM/yyyy HH:mm' }}</p>
+
+          <div class="answers">
+            <h4>Respuestas</h4>
+            @for (row of objectEntries(item.respuesta); track row.key; let i = $index) {
+              <div class="answer-row">
+                <span>{{ fieldLabel(item, row.key, i) }}</span>
+                @if (isMatrixField(item, row.key)) {
+                  <div class="matrix-wrap">
+                    <table class="matrix-table">
+                      <thead>
+                        <tr>
+                          <th></th>
+                          @for (col of matrixColumns(item, row.key); track col) {
+                            <th>{{ col }}</th>
+                          }
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (mr of matrixRows(item, row.key); track mr) {
+                          <tr>
+                            <td>{{ mr }}</td>
+                            @for (col of matrixColumns(item, row.key); track col) {
+                              <td>{{ matrixValue(row.value, mr, col) }}</td>
+                            }
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                } @else {
+                  @if (isDocumentoAdjunto(row.value)) {
+                    <div class="file-answer">
+                      <strong>{{ documentoNombre(row.value) }}</strong>
+                      <a [href]="documentoUrl(row.value)" target="_blank" rel="noopener noreferrer">Ver archivo</a>
+                    </div>
+                  } @else {
+                    <strong>{{ row.value }}</strong>
+                  }
+                }
+              </div>
+            }
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

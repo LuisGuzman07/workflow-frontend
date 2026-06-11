@@ -4,8 +4,10 @@ import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, map, of, switchMap } from 'rxjs';
 
 import { AuthService } from '../../../core/services/auth.service';
+import { TareaFuncionarioService } from '../../../core/services/tarea-funcionario.service';
 
 @Component({
   selector: 'app-login',
@@ -16,6 +18,7 @@ import { AuthService } from '../../../core/services/auth.service';
 export class LoginComponent {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
+  private readonly tareaFuncionarioService = inject(TareaFuncionarioService);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -38,11 +41,16 @@ export class LoginComponent {
 
     this.authService
       .login(this.loginForm.getRawValue())
+      .pipe(
+        switchMap(() => this.tareaFuncionarioService.obtenerTareasPendientes()),
+        map((tareas) => tareas.length > 0),
+        catchError(() => of(false))
+      )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => {
+        next: (tienePendientes) => {
           this.loading.set(false);
-          this.router.navigateByUrl('/dashboard');
+          this.router.navigateByUrl(tienePendientes ? '/tareas/completar' : '/dashboard');
         },
         error: (error: HttpErrorResponse) => {
           this.loading.set(false);

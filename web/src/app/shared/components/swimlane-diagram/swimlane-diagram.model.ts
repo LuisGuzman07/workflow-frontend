@@ -1,4 +1,4 @@
-export type DiagramNodeType = 'task' | 'gateway' | 'event';
+export type DiagramNodeType = 'task' | 'gateway' | 'event' | 'start' | 'end' | 'fork' | 'join';
 
 export interface DiagramLane {
   id: string;
@@ -12,6 +12,10 @@ export interface DiagramNode {
   row: number;
   label: string;
   subLabel?: string;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
 }
 
 export interface DiagramFlow {

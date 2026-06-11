@@ -10,6 +10,10 @@
   grid-template-columns: 84px 1fr;
 }
 
+.shell.funcionario {
+  grid-template-columns: 1fr;
+}
+
 .sidebar {
   background: linear-gradient(180deg, #141a2a 0%, #171f32 100%);
   color: #d6dcef;
