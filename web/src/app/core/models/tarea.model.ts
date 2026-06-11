@@ -23,19 +23,10 @@ export interface TareaPendiente {
   politicaNombre: string;
   areaId: string;
   areaForm: AreaForm;
+  tramiteId?: string;
+  tramiteCodigo?: string;
+  clienteNombre?: string;
 }
 
-export interface SeguimientoTramite {
-  tareaId: string;
-  politicaId: string;
-  politicaNombre: string;
-  funcionarioId: string;
-  funcionarioNombre: string;
-  funcionarioCorreo: string;
-  areaId: string;
-  areaNombre: string;
-  formularioNombre?: string;
-  formularioCampos?: Array<Record<string, unknown>>;
-  respuesta: Record<string, unknown>;
-  completedAt: string;
-}
+
+

@@ -2,7 +2,7 @@ import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, of } from 'rxjs';
 
-import { SeguimientoTramite, TareaPendiente } from '../models/tarea.model';
+import { TareaPendiente } from '../models/tarea.model';
 import { AuthService } from './auth.service';
 
 @Injectable({ providedIn: 'root' })
@@ -50,25 +50,8 @@ export class TareaFuncionarioService {
       politicaId: pendiente.politicaId,
       areaId: pendiente.areaId,
       nodeId: pendiente.areaForm.laneId,
+      tramiteId: pendiente.tramiteId,
       respuesta
     });
-  }
-
-  obtenerSeguimientoTramites(): Observable<SeguimientoTramite[]> {
-    const usuario = this.authService.getUsuarioActual();
-    if (!usuario?.id) {
-      return of([]);
-    }
-    return this.http.get<SeguimientoTramite[]>(`/api/tareas/seguimiento?usuarioId=${encodeURIComponent(usuario.id)}`);
-  }
-
-  eliminarFormularioCompletado(tareaId: string): Observable<{ mensaje: string }> {
-    const usuario = this.authService.getUsuarioActual();
-    if (!usuario?.id) {
-      return of({ mensaje: 'Usuario no autenticado' });
-    }
-    return this.http.delete<{ mensaje: string }>(
-      `/api/tareas/completadas/${encodeURIComponent(tareaId)}?usuarioId=${encodeURIComponent(usuario.id)}`
-    );
   }
 }

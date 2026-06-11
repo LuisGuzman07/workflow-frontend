@@ -28,7 +28,7 @@ type Selection =
   | null;
 
 const PAPER_WIDTH = 1360;
-const PAPER_HEIGHT = 650;
+const PAPER_HEIGHT = 700;
 const POOL_X = 70;
 const POOL_Y = 70;
 const POOL_WIDTH = 1160;
@@ -63,8 +63,7 @@ const SCALE_STEP = 0.07;
               [class.active]="selectedLaneId() === lane.id"
               (click)="selectedLaneId.set(lane.id)"
             >
-              <span class="lane-label-text">{{ lane.title }}</span>
-              <span class="delete-lane-btn" (click)="removeLane(lane.id, $event)">×</span>
+              {{ lane.title }}
             </button>
           }
         </div>
@@ -163,7 +162,7 @@ const SCALE_STEP = 0.07;
     .palette,.inspector{background:#f7f9fc;padding:12px;border-color:#dfe6ef}.palette{border-right:1px solid #dfe6ef}.inspector{border-left:1px solid #dfe6ef;color:#7689a2;font-size:12px}
     h4{margin:0 0 8px;color:#253044;font-size:17px;font-weight:800}.palette h4:not(:first-child){margin-top:16px}
     .tool,.lane-tool{width:100%;min-height:34px;border:2px solid #2c2f36;border-radius:10px;background:#fff;color:#18202c;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px 8px}
-    .tool.structure{min-height:48px;border-color:#9aaec8;border-radius:0;background:#e8eef6;font-size:13px}.lane-list{display:grid;gap:7px;margin:10px 0}.lane-tool{min-height:42px;border:1px solid #b8c7da;border-radius:6px;font-size:12px;font-weight:600;display:flex;justify-content:space-between;align-items:center;padding:0 10px}.lane-label-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-grow:1;text-align:left}.delete-lane-btn{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;color:#7689a2;font-size:16px;font-weight:bold;cursor:pointer;transition:all .2s;margin-left:6px;flex-shrink:0}.delete-lane-btn:hover{background:#fee2e2;color:#ef4444}.lane-tool.active{border-color:#2f74ff;background:#eaf1ff;color:#164ab5}.add-lane{width:100%;min-height:34px;border:1px dashed #8aa6c9;border-radius:0;background:#f4f8ff;color:#31598a;font-size:12px;font-weight:800}
+    .tool.structure{min-height:48px;border-color:#9aaec8;border-radius:0;background:#e8eef6;font-size:13px}.lane-list{display:grid;gap:7px;margin:10px 0}.lane-tool{min-height:42px;border:1px solid #b8c7da;border-radius:6px;font-size:12px;font-weight:600;justify-content:flex-start;padding:0 10px}.lane-tool.active{border-color:#2f74ff;background:#eaf1ff;color:#164ab5}.add-lane{width:100%;min-height:34px;border:1px dashed #8aa6c9;border-radius:0;background:#f4f8ff;color:#31598a;font-size:12px;font-weight:800}
     .two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tool-icon{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 24px}.tool-label{display:inline-flex;align-items:center;justify-content:center;line-height:1.1;text-align:center}.dot{width:18px;height:18px;border-radius:50%;display:inline-block}.dot.start{background:#4caf50;border:2px solid #2f3c46}.dot.end{background:#ff493f;border:2px solid #2f3c46}.diamond{width:18px;height:18px;border:2px solid #2c2f36;transform:rotate(45deg)}.bar{width:24px;height:5px;background:#2c2f36}
     .workbench{min-width:0;display:grid;grid-template-rows:44px 1fr;background:#eef3f8}.toolbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:0 10px;background:#fff;border-bottom:1px solid #dfe6ef}
     .toolbar button{min-width:34px;height:28px;border:1px solid #d6e0ee;border-radius:5px;background:#fff;color:#58708d;font-size:11px;font-weight:700;padding:0 8px}.toolbar button.active{background:#eaf1ff;border-color:#4b86ff;color:#1d58c9}.divider{width:1px;height:24px;background:#dfe6ef}.zoom-indicator{min-width:44px;text-align:center;color:#58708d;font-size:11px;font-weight:800}
@@ -309,19 +308,6 @@ export class DiagramComponent implements AfterViewInit, OnDestroy {
 
     this.lanes.update(lanes => [...lanes, { id: area.id!, title: area.nombre }]);
     this.selectedLaneId.set(area.id);
-    this.renderDiagram();
-    this.emitDiagram();
-  }
-
-  removeLane(laneId: string, event: MouseEvent): void {
-    event.stopPropagation();
-    this.lanes.update(lanes => lanes.filter(l => l.id !== laneId));
-    this.nodes.update(nodes => nodes.filter(node => node.laneId !== laneId));
-    const nodeIds = new Set(this.nodes().map(node => node.id));
-    this.flows.update(flows => flows.filter(flow => nodeIds.has(flow.from) && nodeIds.has(flow.to)));
-    if (this.selectedLaneId() === laneId) {
-      this.selectedLaneId.set(this.lanes()[0]?.id || '');
-    }
     this.renderDiagram();
     this.emitDiagram();
   }

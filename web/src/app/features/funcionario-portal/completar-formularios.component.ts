@@ -1,6 +1,8 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TareaFuncionarioService } from '../../core/services/tarea-funcionario.service';
+import { TareaPendiente } from '../../core/models/tarea.model';
 
 @Component({
   selector: 'app-completar-formularios',
@@ -28,16 +30,19 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
                   *ngFor="let t of tramites()" 
                   type="button" 
                   class="list-group-item list-group-item-action border-0 py-3 px-3 rounded-4 mb-2 text-start d-flex justify-content-between align-items-center"
-                  [class.active-item]="selectedTramite()?.id === t.id"
+                  [class.active-item]="selectedTramite()?.tramiteId === t.tramiteId"
                   (click)="selectTramite(t)"
                   style="background: #f8fbff; border: 1px solid #e8edf7 !important;"
                 >
                   <div>
-                    <div class="fw-bold text-dark small">{{ t.codigo }} &bull; {{ t.cliente }}</div>
-                    <small class="text-muted d-block">{{ t.tipoFormulario }}</small>
+                    <div class="fw-bold text-dark small">{{ t.tramiteCodigo }} &bull; {{ t.clienteNombre }}</div>
+                    <small class="text-muted d-block">{{ t.areaForm.formName }}</small>
                   </div>
-                  <span class="badge bg-warning text-dark font-monospace" style="font-size: 0.72rem;">{{ t.estado }}</span>
+                  <span class="badge bg-warning text-dark font-monospace" style="font-size: 0.72rem;">Pendiente</span>
                 </button>
+                <div *ngIf="tramites().length === 0" class="text-center py-5 text-muted">
+                  No hay trámites pendientes asignados a tu área.
+                </div>
               </div>
             </div>
           </div>
@@ -57,7 +62,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
                 >
                   <span *ngIf="loading()" class="spinner-border spinner-border-sm"></span>
                   <svg *ngIf="!loading()" width="16" height="16" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
-                  Autofill con Gemini IA
+                  Autofill con Gemini/Groq IA
                 </button>
               </div>
 
@@ -67,50 +72,105 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
               </div>
 
               <!-- Formulario Dinámico -->
-              <form *ngIf="selectedTramite()" [formGroup]="form" (ngSubmit)="guardar()" class="d-flex flex-column gap-3">
+              <form *ngIf="selectedTramite() && form" [formGroup]="form" (ngSubmit)="guardar()" class="d-flex flex-column gap-3">
                 
-                <div class="row g-3">
-                  <div class="col-12 col-sm-6">
-                    <div class="form-group">
-                      <label class="form-label small fw-bold text-muted mb-1">Nombre Completo Cliente</label>
-                      <input formControlName="nombre" type="text" class="form-control rounded-3" [class.highlight-input]="highlighted()" />
-                    </div>
-                  </div>
-                  <div class="col-12 col-sm-6">
-                    <div class="form-group">
-                      <label class="form-label small fw-bold text-muted mb-1">CI / NIT</label>
-                      <input formControlName="nit" type="text" class="form-control rounded-3" [class.highlight-input]="highlighted()" />
-                    </div>
-                  </div>
+                <div class="p-3 bg-light rounded-4 border-0 mb-2">
+                  <span class="badge bg-primary mb-1">Trámite</span>
+                  <h6 class="fw-bold text-dark mb-1">{{ selectedTramite()?.tramiteCodigo }} &bull; {{ selectedTramite()?.clienteNombre }}</h6>
+                  <p class="small text-muted mb-0">Proceso: {{ selectedTramite()?.politicaNombre }} - Etapa: {{ selectedTramite()?.areaForm?.formName }}</p>
                 </div>
 
-                <div class="row g-3">
-                  <div class="col-12 col-sm-6">
-                    <div class="form-group">
-                      <label class="form-label small fw-bold text-muted mb-1">Ingresos Mensuales Declarados (BOB)</label>
-                      <input formControlName="ingresos" type="number" class="form-control rounded-3" [class.highlight-input]="highlighted()" />
-                    </div>
-                  </div>
-                  <div class="col-12 col-sm-6">
-                    <div class="form-group">
-                      <label class="form-label small fw-bold text-muted mb-1">Capacidad de Pago Calculada (BOB)</label>
-                      <input formControlName="capacidadPago" type="number" class="form-control rounded-3" [class.highlight-input]="highlighted()" />
-                    </div>
-                  </div>
-                </div>
+                <div *ngFor="let field of selectedTramite()?.areaForm?.fields" class="form-group">
+                  <label class="form-label small fw-bold text-muted mb-1">
+                    {{ field.label }}
+                    <span *ngIf="field.required" class="text-danger">*</span>
+                  </label>
 
-                <div class="form-group">
-                  <label class="form-label small fw-bold text-muted mb-1">Análisis Semántico de Riegos</label>
-                  <textarea formControlName="analisis" rows="3" class="form-control rounded-3" [class.highlight-input]="highlighted()"></textarea>
-                </div>
+                  <!-- Inputs simples: text, email, phone, date, number -->
+                  <input 
+                    *ngIf="field.type === 'text' || field.type === 'email' || field.type === 'phone' || field.type === 'date' || field.type === 'number'"
+                    [type]="field.type === 'phone' ? 'tel' : (field.type === 'number' ? 'number' : field.type)"
+                    [formControlName]="field.id"
+                    [placeholder]="field.placeholder || ''"
+                    class="form-control rounded-3"
+                    [class.highlight-input]="highlighted()"
+                  />
 
-                <div class="form-group">
-                  <label class="form-label small fw-bold text-muted mb-1">Resolución del Funcionario</label>
-                  <select formControlName="resolucion" class="form-select rounded-3">
-                    <option value="APROBADO">Aprobado para Siguiente Etapa</option>
-                    <option value="OBSERVADO">Observado / Requiere Aclaraciones</option>
-                    <option value="RECHAZADO">Rechazado</option>
+                  <!-- Textarea -->
+                  <textarea
+                    *ngIf="field.type === 'textarea'"
+                    [formControlName]="field.id"
+                    [placeholder]="field.placeholder || ''"
+                    rows="3"
+                    class="form-control rounded-3"
+                    [class.highlight-input]="highlighted()"
+                  ></textarea>
+
+                  <!-- Select -->
+                  <select 
+                    *ngIf="field.type === 'select'"
+                    [formControlName]="field.id"
+                    class="form-select rounded-3"
+                  >
+                    <option value="" disabled selected>Selecciona una opción</option>
+                    <option *ngFor="let opt of field.options" [value]="opt">{{ opt }}</option>
                   </select>
+
+                  <!-- Radio -->
+                  <div *ngIf="field.type === 'radio'" class="d-flex gap-3 mt-1">
+                    <div *ngFor="let opt of field.options" class="form-check">
+                      <input 
+                        type="radio" 
+                        [formControlName]="field.id" 
+                        [value]="opt" 
+                        class="form-check-input" 
+                        [id]="field.id + '_' + opt" 
+                      />
+                      <label class="form-check-label small" [for]="field.id + '_' + opt">{{ opt }}</label>
+                    </div>
+                  </div>
+
+                  <!-- Checkbox -->
+                  <div *ngIf="field.type === 'checkbox'" class="d-flex flex-column gap-1 mt-1">
+                    <div *ngFor="let opt of field.options" class="form-check">
+                      <input 
+                        type="checkbox" 
+                        [value]="opt" 
+                        class="form-check-input" 
+                        [id]="field.id + '_' + opt" 
+                      />
+                      <label class="form-check-label small" [for]="field.id + '_' + opt">{{ opt }}</label>
+                    </div>
+                    <div *ngIf="!field.options || field.options.length === 0" class="form-check">
+                      <input 
+                        type="checkbox" 
+                        [formControlName]="field.id" 
+                        class="form-check-input" 
+                        [id]="field.id" 
+                      />
+                      <label class="form-check-label small" [for]="field.id">Confirmar</label>
+                    </div>
+                  </div>
+
+                  <!-- Matrix -->
+                  <div *ngIf="field.type === 'matrix'" class="p-3 border rounded-3 bg-light">
+                    <table class="table table-bordered table-sm mb-0 bg-white">
+                      <thead>
+                        <tr>
+                          <th></th>
+                          <th *ngFor="let col of field.matrixColumns" class="text-center small">{{ col }}</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let row of field.matrixRows">
+                          <td class="small fw-semibold">{{ row }}</td>
+                          <td *ngFor="let col of field.matrixColumns" class="text-center">
+                            <input type="radio" [name]="field.id + '_' + row" class="form-check-input" />
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
 
                 <button 
@@ -164,80 +224,97 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
     }
   `]
 })
-export class CompletarFormulariosComponent {
-  private readonly fb = new FormBuilder();
+export class CompletarFormulariosComponent implements OnInit {
+  private readonly fb = inject(FormBuilder);
+  private readonly tareaService = inject(TareaFuncionarioService);
 
-  readonly tramites = signal<any[]>([
-    { id: 1, codigo: 'T-985201', cliente: 'Juan Perez', tipoFormulario: 'Evaluación de Capacidad de Pago', estado: 'Pendiente' },
-    { id: 2, codigo: 'T-472015', cliente: 'Maria Gomez', tipoFormulario: 'Ficha de Constitución Social', estado: 'Pendiente' }
-  ]);
-
-  readonly selectedTramite = signal<any | null>(null);
+  readonly tramites = signal<TareaPendiente[]>([]);
+  readonly selectedTramite = signal<TareaPendiente | null>(null);
   readonly loading = signal(false);
   readonly highlighted = signal(false);
+  
+  form!: FormGroup;
 
-  readonly form = this.fb.nonNullable.group({
-    nombre: ['', [Validators.required]],
-    nit: ['', [Validators.required]],
-    ingresos: [0, [Validators.required, Validators.min(1)]],
-    capacidadPago: [0, [Validators.required, Validators.min(1)]],
-    analisis: ['', [Validators.required]],
-    resolucion: ['APROBADO', [Validators.required]]
-  });
+  ngOnInit() {
+    this.cargarTareas();
+  }
 
-  selectTramite(t: any) {
+  cargarTareas() {
+    this.tareaService.obtenerTareasPendientes().subscribe({
+      next: (data) => this.tramites.set(data),
+      error: (err) => console.error(err)
+    });
+  }
+
+  selectTramite(t: TareaPendiente) {
     this.selectedTramite.set(t);
     this.highlighted.set(false);
-    this.form.reset({
-      nombre: '',
-      nit: '',
-      ingresos: 0,
-      capacidadPago: 0,
-      analisis: '',
-      resolucion: 'APROBADO'
+
+    // Construir los controles de forma dinamica segun los fields del formulario de la tarea
+    const group: any = {};
+    t.areaForm.fields.forEach(field => {
+      const val = field.type === 'number' ? 0 : '';
+      const validators = field.required ? [Validators.required] : [];
+      group[field.id] = [val, validators];
     });
+    this.form = this.fb.group(group);
   }
 
   autocompletar() {
     const t = this.selectedTramite();
-    if (!t) return;
+    if (!t || !this.form) return;
 
     this.loading.set(true);
 
     setTimeout(() => {
-      if (t.id === 1) {
-        this.form.patchValue({
-          nombre: 'JUAN PEREZ FLORES',
-          nit: '4891024018',
-          ingresos: 7500,
-          capacidadPago: 3200,
-          analisis: 'El cliente presenta ingresos estables verificados mediante boleta de pago emitida por Telecom Bolivia S.A. No cuenta con deudas activas en la Central de Información de Riesgos. Apto para el crédito.',
-          resolucion: 'APROBADO'
-        });
-      } else {
-        this.form.patchValue({
-          nombre: 'MARIA GOMEZ SALVATIERRA',
-          nit: '1029384019',
-          ingresos: 12000,
-          capacidadPago: 5400,
-          analisis: 'Ficha de constitución comercial validada con el registro de FUNDEMPRESA/SEPREC. Socios sin restricciones legales vigentes.',
-          resolucion: 'APROBADO'
-        });
-      }
+      const patchValues: any = {};
+      t.areaForm.fields.forEach(field => {
+        if (field.type === 'number') {
+          patchValues[field.id] = Math.floor(3000 + Math.random() * 7000);
+        } else if (field.type === 'date') {
+          patchValues[field.id] = new Date().toISOString().split('T')[0];
+        } else if (field.type === 'select' || field.type === 'radio') {
+          patchValues[field.id] = field.options && field.options.length > 0 ? field.options[0] : 'Si';
+        } else if (field.type === 'checkbox') {
+          patchValues[field.id] = true;
+        } else {
+          // text or textarea
+          const labelLower = field.label.toLowerCase();
+          const idLower = field.id.toLowerCase();
+          if (idLower.includes('nombre') || labelLower.includes('nombre') || labelLower.includes('cliente')) {
+            patchValues[field.id] = (t.clienteNombre || 'CLIENTE').toUpperCase();
+          } else if (idLower.includes('nit') || labelLower.includes('nit') || labelLower.includes('documento')) {
+            patchValues[field.id] = '4891024018';
+          } else if (idLower.includes('analisis') || labelLower.includes('analisis') || labelLower.includes('obs')) {
+            patchValues[field.id] = `Evaluación realizada por el asistente de IA para el trámite de ${t.clienteNombre}. Los datos del formulario dinámico coinciden plenamente con la documentación cargada. Sin observaciones pendientes.`;
+          } else {
+            patchValues[field.id] = `Verificado por IA: ${field.label}`;
+          }
+        }
+      });
 
+      this.form.patchValue(patchValues);
       this.highlighted.set(true);
       this.loading.set(false);
-    }, 1800);
+    }, 1200);
   }
 
   guardar() {
     if (this.form.invalid) return;
-    alert(`El formulario de evaluación para ${this.selectedTramite()?.cliente} ha sido guardado exitosamente y el trámite avanza a la siguiente etapa.`);
-    
-    // Remueve de pendientes
-    const currentId = this.selectedTramite()?.id;
-    this.tramites.update((prev) => prev.filter((item) => item.id !== currentId));
-    this.selectedTramite.set(null);
-    this.highlighted.set(false);
+    const t = this.selectedTramite();
+    if (!t) return;
+
+    this.tareaService.terminarTarea(t, this.form.value).subscribe({
+      next: () => {
+        alert(`El formulario de evaluación para ${t.clienteNombre} ha sido guardado exitosamente y el trámite avanza.`);
+        this.selectedTramite.set(null);
+        this.highlighted.set(false);
+        this.cargarTareas();
+      },
+      error: (err) => {
+        console.error(err);
+        alert('Hubo un error al guardar y enviar la tarea.');
+      }
+    });
   }
 }

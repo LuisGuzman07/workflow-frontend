@@ -10,7 +10,6 @@ import { PoliticasNegocioListComponent } from './features/politicas-negocio/poli
 import { CrearPoliticaNegocioComponent } from './features/politicas-negocio/crear-politica-negocio.component';
 import { EditarPoliticaNegocioComponent } from './features/politicas-negocio/editar-politica-negocio.component';
 import { CompletarTareaComponent } from './features/tareas/completar-tarea/completar-tarea.component';
-import { SeguimientoTramitesComponent } from './features/tareas/seguimiento-tramites/seguimiento-tramites.component';
 import { IniciarTramiteComponent } from './features/clientes-portal/iniciar-tramite.component';
 import { GestionarDocumentosComponent } from './features/clientes-portal/gestionar-documentos.component';
 import { ConsultarEstadoComponent } from './features/clientes-portal/consultar-estado.component';
@@ -20,6 +19,7 @@ import { GestionarVersionesComponent } from './features/funcionario-portal/gesti
 import { ColaborarDocumentosComponent } from './features/funcionario-portal/colaborar-documentos.component';
 import { ExtraerInformacionComponent } from './features/funcionario-portal/extraer-informacion.component';
 import { CompletarFormulariosComponent } from './features/funcionario-portal/completar-formularios.component';
+import { AdminTramitesComponent } from './features/admin-tramites/admin-tramites.component';
 import { authGuard, guestGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
@@ -40,7 +40,6 @@ export const routes: Routes = [
 			{ path: 'politicas-negocio/crear', component: CrearPoliticaNegocioComponent },
 			{ path: 'politicas-negocio/:id/editar', component: EditarPoliticaNegocioComponent },
 			{ path: 'tareas/completar', component: CompletarTareaComponent },
-			{ path: 'tareas/seguimiento', component: SeguimientoTramitesComponent },
 			{ path: 'clientes/iniciar-tramite', component: IniciarTramiteComponent },
 			{ path: 'clientes/gestionar-documentos', component: GestionarDocumentosComponent },
 			{ path: 'clientes/consultar-estado', component: ConsultarEstadoComponent },
@@ -50,6 +49,7 @@ export const routes: Routes = [
 			{ path: 'funcionario/colaborar-documentos', component: ColaborarDocumentosComponent },
 			{ path: 'funcionario/extraer-informacion', component: ExtraerInformacionComponent },
 			{ path: 'funcionario/completar-formularios', component: CompletarFormulariosComponent },
+			{ path: 'admin/tramites', component: AdminTramitesComponent },
 			{ path: '', pathMatch: 'full', redirectTo: 'dashboard' }
 		]
 	},

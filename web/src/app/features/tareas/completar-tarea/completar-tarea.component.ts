@@ -213,6 +213,6 @@ export class CompletarTareaComponent {
   }
 
   private getPendienteKey(tarea: TareaPendiente): string {
-    return `${tarea.politicaId}::${tarea.areaId}::${tarea.areaForm.laneId || ''}::${tarea.areaForm.formName || ''}`;
+    return `${tarea.tramiteId || ''}::${tarea.politicaId}::${tarea.areaId}::${tarea.areaForm.laneId || ''}::${tarea.areaForm.formName || ''}`;
   }
 }

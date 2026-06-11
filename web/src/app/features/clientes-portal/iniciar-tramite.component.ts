@@ -3,6 +3,11 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { PoliticaNegocioService } from '../../core/services/politica-negocio.service';
 import { PoliticaNegocio } from '../../core/models/politica-negocio.model';
+import { AuthService } from '../../core/services/auth.service';
+import { TramiteService } from '../../core/services/tramite.service';
+import { DocumentoService } from '../../core/services/documento.service';
+import { forkJoin } from 'rxjs';
+
 
 @Component({
   selector: 'app-iniciar-tramite',
@@ -199,6 +204,9 @@ import { PoliticaNegocio } from '../../core/models/politica-negocio.model';
   `]
 })
 export class IniciarTramiteComponent implements OnInit {
+  private readonly authService = inject(AuthService);
+  private readonly tramiteService = inject(TramiteService);
+  private readonly documentoService = inject(DocumentoService);
   private readonly politicaService = inject(PoliticaNegocioService);
   private readonly fb = inject(FormBuilder);
 
@@ -247,15 +255,58 @@ export class IniciarTramiteComponent implements OnInit {
       return;
     }
 
+    const usuario = this.authService.getUsuarioActual();
+    if (!usuario?.id) {
+      alert('Error: Usuario no autenticado.');
+      return;
+    }
+
+    const policy = this.selectedPolicy();
+    if (!policy?.id) {
+      return;
+    }
+
     this.loading.set(true);
-    
-    // Simular llamada al backend de iniciar tramite
-    setTimeout(() => {
-      this.successMessage.set(`Tu trámite para "${this.selectedPolicy()?.nombre}" ha sido registrado en Recepción. Código del trámite asignado: T-${Math.floor(100000 + Math.random() * 900000)}.`);
-      this.selectedPolicy.set(null);
-      this.files.set([]);
-      this.form.reset();
-      this.loading.set(false);
-    }, 1500);
+
+    this.tramiteService.iniciarTramite({
+      usuarioId: usuario.id,
+      politicaId: policy.id,
+      comentarios: this.form.value.comentarios ?? ''
+    }).subscribe({
+      next: (tramite) => {
+        const fileList = this.files();
+        if (fileList.length > 0) {
+          const uploads = fileList.map(file => this.documentoService.subirArchivo(file, tramite.id));
+          forkJoin(uploads).subscribe({
+            next: () => {
+              this.successMessage.set(`Tu trámite para "${policy.nombre}" ha sido registrado exitosamente con todos los archivos adjuntos. Código de trámite: ${tramite.codigo}.`);
+              this.selectedPolicy.set(null);
+              this.files.set([]);
+              this.form.reset();
+              this.loading.set(false);
+            },
+            error: (err) => {
+              console.error(err);
+              this.successMessage.set(`Tu trámite para "${policy.nombre}" ha sido registrado. Código: ${tramite.codigo}. Sin embargo, hubo un error al cargar algunos archivos.`);
+              this.selectedPolicy.set(null);
+              this.files.set([]);
+              this.form.reset();
+              this.loading.set(false);
+            }
+          });
+        } else {
+          this.successMessage.set(`Tu trámite para "${policy.nombre}" ha sido registrado exitosamente. Código de trámite: ${tramite.codigo}.`);
+          this.selectedPolicy.set(null);
+          this.form.reset();
+          this.loading.set(false);
+        }
+      },
+      error: (err) => {
+        console.error(err);
+        alert('Hubo un error al registrar el trámite. Por favor, intenta de nuevo.');
+        this.loading.set(false);
+      }
+    });
   }
+
 }

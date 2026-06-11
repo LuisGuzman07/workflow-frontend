@@ -1,6 +1,9 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { AuthService } from '../../core/services/auth.service';
+import { TramiteService } from '../../core/services/tramite.service';
+
 
 interface TramiteEstadoMock {
   codigo: string;
@@ -189,47 +192,37 @@ interface TramiteEstadoMock {
     }
   `]
 })
-export class ConsultarEstadoComponent {
+export class ConsultarEstadoComponent implements OnInit {
+  private readonly authService = inject(AuthService);
+  private readonly tramiteService = inject(TramiteService);
+
   searchQuery = '';
   statusFilter = 'todos';
 
-  readonly tramites = signal<TramiteEstadoMock[]>([
-    {
-      codigo: 'T-985201',
-      tipo: 'Solicitud de Préstamo Hipotecario',
-      fechaInicio: '2026-06-05',
-      estado: 'En curso',
-      areaActual: 'Aprobación',
-      progreso: 3,
-      pasos: [
-        { nombre: 'Recepción', fecha: '2026-06-05 09:30', completado: true, responsable: 'Recepción' },
-        { nombre: 'Evaluación', fecha: '2026-06-08 11:20', completado: true, responsable: 'Evaluación' },
-        { nombre: 'Aprobación', fecha: null, completado: false, responsable: 'Jefe de Créditos' },
-        { nombre: 'Desembolso', fecha: null, completado: false, responsable: 'Caja / Finanzas' }
-      ]
-    },
-    {
-      codigo: 'T-472015',
-      tipo: 'Apertura de Cuenta Jurídica',
-      fechaInicio: '2026-06-02',
-      estado: 'Completado',
-      areaActual: 'Desembolso',
-      progreso: 4,
-      pasos: [
-        { nombre: 'Recepción', fecha: '2026-06-02 10:15', completado: true, responsable: 'Plataforma' },
-        { nombre: 'Evaluación', fecha: '2026-06-03 14:00', completado: true, responsable: 'Legal' },
-        { nombre: 'Aprobación', fecha: '2026-06-04 15:45', completado: true, responsable: 'Gerencia' },
-        { nombre: 'Finalizado', fecha: '2026-06-05 16:30', completado: true, responsable: 'Plataforma' }
-      ]
+  readonly tramites = signal<any[]>([]);
+
+  ngOnInit() {
+    this.cargarTramites();
+  }
+
+  cargarTramites() {
+    const usuario = this.authService.getUsuarioActual();
+    if (!usuario?.id) {
+      return;
     }
-  ]);
+
+    this.tramiteService.obtenerSeguimientoCliente(usuario.id).subscribe({
+      next: (data) => this.tramites.set(data),
+      error: (err) => console.error(err)
+    });
+  }
 
   filteredTramites() {
     return this.tramites().filter((t) => {
       const matchesSearch = t.codigo.toLowerCase().includes(this.searchQuery.toLowerCase()) ||
                             t.tipo.toLowerCase().includes(this.searchQuery.toLowerCase());
       
-      const matchesFilter = this.statusFilter === 'todos' || t.estado === this.statusFilter;
+      const matchesFilter = this.statusFilter === 'todos' || t.estado.toLowerCase() === this.statusFilter.toLowerCase();
 
       return matchesSearch && matchesFilter;
     });
